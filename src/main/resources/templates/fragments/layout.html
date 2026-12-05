@@ -19,18 +19,26 @@
         button, a.button { padding: 0.4rem 0.9rem; border: 0; border-radius: 4px; background: #1f3a5f;
                            color: #fff; cursor: pointer; text-decoration: none; font-size: 0.9rem; }
         td button { background: #b3261e; }
+        .error-banner { box-sizing: border-box; max-width: 1100px; width: calc(100% - 2rem); margin: 1rem auto 0;
+                        padding: 0.7rem 1rem; background: #fdecea; color: #8a1c14;
+                        border: 1px solid #f5c2bd; border-radius: 4px; }
     </style>
 </head>
 <body>
-<nav th:fragment="nav">
-    <a th:href="@{/airplanes}">Airplanes</a>
-    <a th:href="@{/flights}">Flights</a>
-    <a th:href="@{/notice-boards}">Notice boards</a>
-    <a th:href="@{/passengers}">Passengers</a>
-    <a th:href="@{/tickets}">Tickets</a>
-    <a th:href="@{/luggage}">Luggage</a>
-    <a th:href="@{/staff}">Staff</a>
-    <a th:href="@{/flight-assignments}">Flight assignments</a>
-</nav>
+<div th:fragment="nav">
+    <nav>
+        <a th:href="@{/airplanes}">Airplanes</a>
+        <a th:href="@{/flights}">Flights</a>
+        <a th:href="@{/notice-boards}">Notice boards</a>
+        <a th:href="@{/passengers}">Passengers</a>
+        <a th:href="@{/tickets}">Tickets</a>
+        <a th:href="@{/luggage}">Luggage</a>
+        <a th:href="@{/staff}">Staff</a>
+        <a th:href="@{/flight-assignments}">Flight assignments</a>
+    </nav>
+    <div class="error-banner" role="alert" th:if="${errorMessage != null}">
+        <strong>Error:</strong> <span th:text="${errorMessage}">message</span>
+    </div>
+</div>
 </body>
 </html>

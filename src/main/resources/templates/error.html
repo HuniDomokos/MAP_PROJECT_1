@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main>
+    <h1>Something went wrong</h1>
+    <p th:if="${message != null and !#strings.isEmpty(message)}" th:text="${message}">Message</p>
+    <p th:if="${message == null or #strings.isEmpty(message)}">
+        The page could not be shown. Please go back and try again.
+    </p>
+    <p th:if="${status != null}">Status: <span th:text="${status}">500</span>
+        <span th:if="${error != null}" th:text="${error}">Error</span></p>
+    <p><a class="button" th:href="@{/airplanes}">Back to the application</a></p>
+</main>
+</body>
+</html>

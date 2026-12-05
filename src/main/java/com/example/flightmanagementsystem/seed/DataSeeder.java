@@ -92,7 +92,7 @@ public class DataSeeder implements CommandLineRunner {
         LocalDate first = LocalDate.now().plusDays(1);
         List<NoticeBoard> noticeBoards = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
-            noticeBoards.add(boards.createNoticeBoard(first.plusDays(i)));
+            noticgit aeBoards.add(boards.createNoticeBoard(first.plusDays(i)));
         }
 
         // 10 flights: flight i uses airplane i and the notice board of its day
