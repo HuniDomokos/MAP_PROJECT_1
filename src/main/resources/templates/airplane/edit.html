@@ -5,16 +5,27 @@
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main>
   <h1>Edit airplane</h1>
-  <form th:action="@{'/airplanes/' + ${airplane.id}}" method="post">
+  <form th:action="@{'/airplanes/' + ${airplane.id}}" th:object="${airplane}" method="post">
+    <div th:if="${#fields.hasErrors('*')}" style="color: red;">
+      <ul>
+        <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+      </ul>
+    </div>
+
     <label>ID
       <input type="text" th:value="${airplane.id}" readonly disabled>
     </label>
+
     <label>Number
-      <input type="number" name="number" th:value="${airplane.number}" required min="1">
+      <input type="number" th:field="*{number}">
     </label>
+    <span th:if="${#fields.hasErrors('number')}" th:errors="*{number}" style="color: red;"></span>
+
     <label>Capacity
-      <input type="number" name="capacity" th:value="${airplane.capacity}" required min="1">
+      <input type="number" th:field="*{capacity}">
     </label>
+    <span th:if="${#fields.hasErrors('capacity')}" th:errors="*{capacity}" style="color: red;"></span>
+
     <button type="submit">Save</button>
     <a th:href="@{/airplanes}">Cancel</a>
   </form>

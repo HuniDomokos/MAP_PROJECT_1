@@ -5,16 +5,28 @@
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main>
     <h1>New passenger</h1>
-    <form th:action="@{/passengers}" method="post">
+    <form th:action="@{/passengers}" th:object="${passenger}" method="post">
+        <div th:if="${#fields.hasErrors('*')}" style="color: red;">
+            <ul>
+                <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+            </ul>
+        </div>
+
         <label>Name
-            <input type="text" name="name" required>
+            <input type="text" th:field="*{name}">
         </label>
+        <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" style="color: red;"></span>
+
         <label>Currency
-            <input type="text" name="currency" required>
+            <input type="text" th:field="*{currency}">
         </label>
+        <span th:if="${#fields.hasErrors('currency')}" th:errors="*{currency}" style="color: red;"></span>
+
         <label>Email
-            <input type="email" name="email" required>
+            <input type="text" th:field="*{email}">
         </label>
+        <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}" style="color: red;"></span>
+
         <button type="submit">Create</button>
         <a th:href="@{/passengers}">Cancel</a>
     </form>

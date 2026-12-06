@@ -1,5 +1,8 @@
 package com.example.flightmanagementsystem.model;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
         use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME,
         property = "@type"
@@ -8,9 +11,11 @@ package com.example.flightmanagementsystem.model;
         @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = AirlineEmployee.class, name = "airline"),
         @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = AirportEmployee.class, name = "airport")
 })
-
 public abstract class Staff {
     private String id;
+
+    @NotBlank(message = "Name is required")
+    @Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters")
     private String name;
 
     protected Staff() {

@@ -1,12 +1,17 @@
 package com.example.flightmanagementsystem.model;
 
+import jakarta.validation.constraints.NotBlank;
+
 public class FlightAssignment {
     private String id;
+
+    @NotBlank(message = "Flight is required")
     private String flightId;
+
+    @NotBlank(message = "Staff member is required")
     private String staffId;
 
     public FlightAssignment() {
-
     }
 
     public FlightAssignment(String id, String flightId, String staffId) {

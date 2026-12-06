@@ -5,25 +5,43 @@
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main>
   <h1>Edit staff member</h1>
-  <form th:action="@{'/staff/' + ${staff.id}}" method="post">
+  <form th:action="@{'/staff/' + ${staffForm.id}}" th:object="${staffForm}" method="post">
+    <input type="hidden" th:field="*{type}">
+
+    <div th:if="${#fields.hasErrors('*')}" style="color: red;">
+      <ul>
+        <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+      </ul>
+    </div>
+
     <label>ID
-      <input type="text" th:value="${staff.id}" readonly disabled>
+      <input type="text" th:value="${staffForm.id}" readonly disabled>
     </label>
+
     <label>Type
-      <input type="text" th:value="${type == 'AIRLINE' ? 'Airline employee' : 'Airport employee'}" readonly disabled>
+      <input type="text" th:value="${staffForm.type == 'AIRLINE' ? 'Airline employee' : 'Airport employee'}" readonly disabled>
     </label>
+
     <label>Name
-      <input type="text" name="name" th:value="${staff.name}" required>
+      <input type="text" th:field="*{name}">
     </label>
-    <label th:if="${type == 'AIRLINE'}">Role
-      <input type="text" name="role" th:value="${staff.role}" required>
+    <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" style="color: red;"></span>
+
+    <label th:if="${staffForm.type == 'AIRLINE'}">Role
+      <input type="text" th:field="*{role}">
     </label>
-    <label th:if="${type == 'AIRPORT'}">Designation
-      <input type="text" name="designation" th:value="${staff.designation}" required>
+    <span th:if="${staffForm.type == 'AIRLINE' and #fields.hasErrors('role')}" th:errors="*{role}" style="color: red;"></span>
+
+    <label th:if="${staffForm.type == 'AIRPORT'}">Designation
+      <input type="text" th:field="*{designation}">
     </label>
-    <label th:if="${type == 'AIRPORT'}">Department
-      <input type="text" name="department" th:value="${staff.department}" required>
+    <span th:if="${staffForm.type == 'AIRPORT' and #fields.hasErrors('designation')}" th:errors="*{designation}" style="color: red;"></span>
+
+    <label th:if="${staffForm.type == 'AIRPORT'}">Department
+      <input type="text" th:field="*{department}">
     </label>
+    <span th:if="${staffForm.type == 'AIRPORT' and #fields.hasErrors('department')}" th:errors="*{department}" style="color: red;"></span>
+
     <button type="submit">Save</button>
     <a th:href="@{/staff}">Cancel</a>
   </form>

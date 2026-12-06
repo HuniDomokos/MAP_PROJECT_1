@@ -5,32 +5,47 @@
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main>
   <h1>Edit ticket</h1>
-  <form th:action="@{'/tickets/' + ${ticket.id}}" method="post">
+  <form th:action="@{'/tickets/' + ${ticket.id}}" th:object="${ticket}" method="post">
+    <div th:if="${#fields.hasErrors('*')}" style="color: red;">
+      <ul>
+        <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+      </ul>
+    </div>
+
     <label>ID
       <input type="text" th:value="${ticket.id}" readonly disabled>
     </label>
+
     <label>Passenger
-      <select name="passengerId" required>
+      <select th:field="*{passengerId}">
+        <option value="">-- Select passenger --</option>
         <option th:each="o : ${passengers}"
                 th:value="${o.id}"
-                th:text="${o.name}"
-                th:selected="${o.id == ticket.passengerId}">option</option>
+                th:text="${o.name}">option</option>
       </select>
     </label>
+    <span th:if="${#fields.hasErrors('passengerId')}" th:errors="*{passengerId}" style="color: red;"></span>
+
     <label>Flight
-      <select name="flightId" required>
+      <select th:field="*{flightId}">
+        <option value="">-- Select flight --</option>
         <option th:each="o : ${flights}"
                 th:value="${o.id}"
-                th:text="${o.name + ' (' + o.departureTime + ')'}"
-                th:selected="${o.id == ticket.flightId}">option</option>
+                th:text="${o.name + ' (' + o.departureTime + ')'}">option</option>
       </select>
     </label>
+    <span th:if="${#fields.hasErrors('flightId')}" th:errors="*{flightId}" style="color: red;"></span>
+
     <label>Seat number
-      <input type="text" name="seatNumber" th:value="${ticket.seatNumber}" required>
+      <input type="text" th:field="*{seatNumber}">
     </label>
+    <span th:if="${#fields.hasErrors('seatNumber')}" th:errors="*{seatNumber}" style="color: red;"></span>
+
     <label>Price
-      <input type="number" name="price" th:value="${ticket.price}" required min="0" step="0.01">
+      <input type="number" step="0.01" th:field="*{price}">
     </label>
+    <span th:if="${#fields.hasErrors('price')}" th:errors="*{price}" style="color: red;"></span>
+
     <button type="submit">Save</button>
     <a th:href="@{/tickets}">Cancel</a>
   </form>

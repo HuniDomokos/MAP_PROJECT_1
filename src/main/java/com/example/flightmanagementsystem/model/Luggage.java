@@ -1,5 +1,8 @@
 package com.example.flightmanagementsystem.model;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
 public class Luggage {
 
     public enum Status {
@@ -15,11 +18,14 @@ public class Luggage {
     }
 
     private String id;
+
+    @NotBlank(message = "Ticket is required")
     private String ticketId;
+
+    @NotNull(message = "Status is required")
     private Status status;
 
     public Luggage() {
-
     }
 
     public Luggage(String id, String ticketId, Status status) {

@@ -1,13 +1,23 @@
 package com.example.flightmanagementsystem.model;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 public class Airplane {
     private String id;
-    private int number;
-    private int capacity;
+
+    @NotNull(message = "Airplane number is required")
+    @Positive(message = "Airplane number must be positive")
+    private Integer number;
+
+    @NotNull(message = "Capacity is required")
+    @Positive(message = "Capacity must be positive")
+    private Integer capacity;
+
     private final List<Flight> flights = new ArrayList<>();
 
     public Airplane() {
@@ -27,19 +37,19 @@ public class Airplane {
         this.id = id;
     }
 
-    public int getNumber() {
+    public Integer getNumber() {
         return number;
     }
 
-    public void setNumber(int number) {
+    public void setNumber(Integer number) {
         this.number = number;
     }
 
-    public int getCapacity() {
+    public Integer getCapacity() {
         return capacity;
     }
 
-    public void setCapacity(int capacity) {
+    public void setCapacity(Integer capacity) {
         this.capacity = capacity;
     }
 
@@ -55,5 +65,4 @@ public class Airplane {
     public void removeFlight(Flight flight) {
         flights.remove(flight);
     }
-
 }

@@ -1,15 +1,20 @@
 package com.example.flightmanagementsystem.model;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 public class AirlineEmployee extends Staff {
+    @NotBlank(message = "Role is required")
+    @Size(min = 2, max = 100, message = "Role must be between 2 and 100 characters")
     private String role;
+
     private final List<FlightAssignment> assignments = new ArrayList<>();
 
     public AirlineEmployee() {
-
     }
 
     public AirlineEmployee(String id, String name, String role) {
