@@ -1,18 +1,18 @@
 package com.example.flightmanagementsystem.controller;
 
+import com.example.flightmanagementsystem.model.Flight;
 import com.example.flightmanagementsystem.service.AirplaneService;
 import com.example.flightmanagementsystem.service.FlightService;
 import com.example.flightmanagementsystem.service.NoticeBoardService;
-import org.springframework.format.annotation.DateTimeFormat;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-
-import java.time.LocalDateTime;
 
 @Controller
 @RequestMapping("/flights")
@@ -37,18 +37,22 @@ public class FlightController {
 
     @GetMapping("/new")
     public String form(Model model) {
+        model.addAttribute("flight", new Flight());
         model.addAttribute("airplanes", airplaneService.getAllAirplanes());
         model.addAttribute("noticeBoards", noticeBoardService.getAllNoticeBoards());
         return "flight/form";
     }
 
     @PostMapping
-    public String create(@RequestParam("name") String name,
-                         @RequestParam("airplaneId") String airplaneId,
-                         @RequestParam("noticeBoardId") String noticeBoardId,
-                         @RequestParam("departureTime")
-                         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime departureTime) {
-        flightService.createFlight(name, airplaneId, noticeBoardId, departureTime);
+    public String create(@Valid @ModelAttribute("flight") Flight flight,
+                         BindingResult bindingResult,
+                         Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("airplanes", airplaneService.getAllAirplanes());
+            model.addAttribute("noticeBoards", noticeBoardService.getAllNoticeBoards());
+            return "flight/form";
+        }
+        flightService.createFlight(flight.getName(), flight.getAirplaneId(), flight.getNoticeBoardId(), flight.getDepartureTime());
         return "redirect:/flights";
     }
 
@@ -74,12 +78,16 @@ public class FlightController {
 
     @PostMapping("/{id}")
     public String update(@PathVariable("id") String id,
-                         @RequestParam("name") String name,
-                         @RequestParam("airplaneId") String airplaneId,
-                         @RequestParam("noticeBoardId") String noticeBoardId,
-                         @RequestParam("departureTime")
-                         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime departureTime) {
-        flightService.updateFlight(id, name, airplaneId, noticeBoardId, departureTime);
+                         @Valid @ModelAttribute("flight") Flight flight,
+                         BindingResult bindingResult,
+                         Model model) {
+        flight.setId(id);
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("airplanes", airplaneService.getAllAirplanes());
+            model.addAttribute("noticeBoards", noticeBoardService.getAllNoticeBoards());
+            return "flight/edit";
+        }
+        flightService.updateFlight(id, flight.getName(), flight.getAirplaneId(), flight.getNoticeBoardId(), flight.getDepartureTime());
         return "redirect:/flights";
     }
 }

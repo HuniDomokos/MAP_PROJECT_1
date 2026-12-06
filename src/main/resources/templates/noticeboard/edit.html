@@ -5,13 +5,22 @@
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main>
   <h1>Edit notice board</h1>
-  <form th:action="@{'/notice-boards/' + ${noticeBoard.id}}" method="post">
+  <form th:action="@{'/notice-boards/' + ${noticeBoard.id}}" th:object="${noticeBoard}" method="post">
+    <div th:if="${#fields.hasErrors('*')}" style="color: red;">
+      <ul>
+        <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+      </ul>
+    </div>
+
     <label>ID
       <input type="text" th:value="${noticeBoard.id}" readonly disabled>
     </label>
+
     <label>Date
-      <input type="date" name="date" th:value="${noticeBoard.date}" required>
+      <input type="date" th:field="*{date}">
     </label>
+    <span th:if="${#fields.hasErrors('date')}" th:errors="*{date}" style="color: red;"></span>
+
     <button type="submit">Save</button>
     <a th:href="@{/notice-boards}">Cancel</a>
   </form>

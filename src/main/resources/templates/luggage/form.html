@@ -5,12 +5,23 @@
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main>
     <h1>New luggage</h1>
-    <form th:action="@{/luggage}" method="post">
+    <form th:action="@{/luggage}" th:object="${luggage}" method="post">
+        <input type="hidden" th:field="*{status}">
+
+        <div th:if="${#fields.hasErrors('*')}" style="color: red;">
+            <ul>
+                <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+            </ul>
+        </div>
+
         <label>Ticket
-            <select name="ticketId" required>
+            <select th:field="*{ticketId}">
+                <option value="">-- Select ticket --</option>
                 <option th:each="o : ${tickets}" th:value="${o.id}" th:text="${'Seat ' + o.seatNumber + ' (ticket ' + o.id + ')'}">option</option>
             </select>
         </label>
+        <span th:if="${#fields.hasErrors('ticketId')}" th:errors="*{ticketId}" style="color: red;"></span>
+
         <button type="submit">Create</button>
         <a th:href="@{/luggage}">Cancel</a>
     </form>

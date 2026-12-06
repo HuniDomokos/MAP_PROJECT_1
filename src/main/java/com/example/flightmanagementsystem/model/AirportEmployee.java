@@ -1,11 +1,18 @@
 package com.example.flightmanagementsystem.model;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 public class AirportEmployee extends Staff {
+    @NotBlank(message = "Designation is required")
+    @Size(min = 2, max = 100, message = "Designation must be between 2 and 100 characters")
     private String designation;
+
+    @NotBlank(message = "Department is required")
+    @Size(min = 2, max = 100, message = "Department must be between 2 and 100 characters")
     private String department;
 
     public AirportEmployee() {
-
     }
 
     public AirportEmployee(String id, String name, String designation, String department) {

@@ -1,13 +1,16 @@
 package com.example.flightmanagementsystem.controller;
 
+import com.example.flightmanagementsystem.model.Passenger;
 import com.example.flightmanagementsystem.service.PassengerService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequestMapping("/passengers")
@@ -25,15 +28,22 @@ public class PassengerController {
     }
 
     @GetMapping("/new")
-    public String form() {
+    public String form(Model model) {
+        model.addAttribute("passenger", new Passenger());
         return "passenger/form";
     }
 
     @PostMapping
-    public String create(@RequestParam("name") String name,
-                         @RequestParam("currency") String currency,
-                         @RequestParam("email") String email) {
-        passengerService.createPassenger(name, currency, email);
+    public String create(@Valid @ModelAttribute("passenger") Passenger passenger,
+                         BindingResult bindingResult) {
+        if (passenger.getEmail() != null && !passenger.getEmail().isBlank()
+                && isDuplicateEmail(passenger.getEmail(), null)) {
+            bindingResult.rejectValue("email", "duplicate", "Email address is already registered");
+        }
+        if (bindingResult.hasErrors()) {
+            return "passenger/form";
+        }
+        passengerService.createPassenger(passenger.getName(), passenger.getCurrency().toUpperCase(), passenger.getEmail());
         return "redirect:/passengers";
     }
 
@@ -57,10 +67,24 @@ public class PassengerController {
 
     @PostMapping("/{id}")
     public String update(@PathVariable("id") String id,
-                         @RequestParam("name") String name,
-                         @RequestParam("currency") String currency,
-                         @RequestParam("email") String email) {
-        passengerService.updatePassenger(id, name, currency, email);
+                         @Valid @ModelAttribute("passenger") Passenger passenger,
+                         BindingResult bindingResult) {
+        passenger.setId(id);
+        if (passenger.getEmail() != null && !passenger.getEmail().isBlank()
+                && isDuplicateEmail(passenger.getEmail(), id)) {
+            bindingResult.rejectValue("email", "duplicate", "Email address is already registered");
+        }
+        if (bindingResult.hasErrors()) {
+            return "passenger/edit";
+        }
+        passengerService.updatePassenger(id, passenger.getName(), passenger.getCurrency().toUpperCase(), passenger.getEmail());
         return "redirect:/passengers";
+    }
+
+    private boolean isDuplicateEmail(String email, String excludeId) {
+        return passengerService.getAllPassengers().stream()
+                .anyMatch(p -> p.getEmail() != null
+                        && p.getEmail().equalsIgnoreCase(email.trim())
+                        && (excludeId == null || !p.getId().equals(excludeId)));
     }
 }

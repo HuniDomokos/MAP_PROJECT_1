@@ -5,17 +5,29 @@
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main>
     <h1>New flight assignment</h1>
-    <form th:action="@{/flight-assignments}" method="post">
+    <form th:action="@{/flight-assignments}" th:object="${assignment}" method="post">
+        <div th:if="${#fields.hasErrors('*')}" style="color: red;">
+            <ul>
+                <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+            </ul>
+        </div>
+
         <label>Flight
-            <select name="flightId" required>
+            <select th:field="*{flightId}">
+                <option value="">-- Select flight --</option>
                 <option th:each="o : ${flights}" th:value="${o.id}" th:text="${o.name + ' (' + o.departureTime + ')'}">option</option>
             </select>
         </label>
+        <span th:if="${#fields.hasErrors('flightId')}" th:errors="*{flightId}" style="color: red;"></span>
+
         <label>Staff member
-            <select name="staffId" required>
+            <select th:field="*{staffId}">
+                <option value="">-- Select staff member --</option>
                 <option th:each="o : ${staffMembers}" th:value="${o.id}" th:text="${o.name}">option</option>
             </select>
         </label>
+        <span th:if="${#fields.hasErrors('staffId')}" th:errors="*{staffId}" style="color: red;"></span>
+
         <button type="submit">Create</button>
         <a th:href="@{/flight-assignments}">Cancel</a>
     </form>

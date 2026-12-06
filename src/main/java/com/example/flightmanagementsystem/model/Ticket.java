@@ -1,19 +1,34 @@
 package com.example.flightmanagementsystem.model;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 public class Ticket {
     private String id;
+
+    @NotBlank(message = "Passenger is required")
     private String passengerId;
+
+    @NotBlank(message = "Flight is required")
     private String flightId;
-    private double price;
+
+    @NotNull(message = "Price is required")
+    @Positive(message = "Price must be greater than 0")
+    private Double price;
+
+    @NotBlank(message = "Seat number is required")
+    @Size(min = 2, max = 10, message = "Seat number must be between 2 and 10 characters")
     private String seatNumber;
+
     private final List<Luggage> luggages = new ArrayList<>();
 
     public Ticket() {
-
     }
 
     public Ticket(String id, String passengerId, String flightId, double price, String seatNumber) {
@@ -48,11 +63,11 @@ public class Ticket {
         this.flightId = flightId;
     }
 
-    public double getPrice() {
+    public Double getPrice() {
         return price;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(Double price) {
         this.price = price;
     }
 

@@ -1,5 +1,11 @@
 package com.example.flightmanagementsystem.model;
 
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import org.springframework.format.annotation.DateTimeFormat;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -7,15 +13,26 @@ import java.util.List;
 
 public class Flight {
     private String id;
+
+    @NotBlank(message = "Flight name is required")
+    @Size(min = 2, max = 100, message = "Flight name must be between 2 and 100 characters")
     private String name;
+
+    @NotBlank(message = "Notice board is required")
     private String noticeBoardId;
+
+    @NotBlank(message = "Airplane is required")
     private String airplaneId;
+
+    @NotNull(message = "Departure time is required")
+    @Future(message = "Departure time must be in the future")
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime departureTime;
+
     private final List<Ticket> tickets = new ArrayList<>();
     private final List<FlightAssignment> flightAssignments = new ArrayList<>();
 
     public Flight() {
-
     }
 
     public Flight(String id, String name, String noticeBoardId, String airplaneId,

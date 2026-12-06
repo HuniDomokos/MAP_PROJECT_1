@@ -5,33 +5,47 @@
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main>
   <h1>Edit flight</h1>
-  <form th:action="@{'/flights/' + ${flight.id}}" method="post">
+  <form th:action="@{'/flights/' + ${flight.id}}" th:object="${flight}" method="post">
+    <div th:if="${#fields.hasErrors('*')}" style="color: red;">
+      <ul>
+        <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+      </ul>
+    </div>
+
     <label>ID
       <input type="text" th:value="${flight.id}" readonly disabled>
     </label>
+
     <label>Name
-      <input type="text" name="name" th:value="${flight.name}" required>
+      <input type="text" th:field="*{name}">
     </label>
+    <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" style="color: red;"></span>
+
     <label>Airplane
-      <select name="airplaneId" required>
+      <select th:field="*{airplaneId}">
+        <option value="">-- Select airplane --</option>
         <option th:each="o : ${airplanes}"
                 th:value="${o.id}"
-                th:text="${'No. ' + o.number + ' (capacity ' + o.capacity + ')'}"
-                th:selected="${o.id == flight.airplaneId}">option</option>
+                th:text="${'No. ' + o.number + ' (capacity ' + o.capacity + ')'}">option</option>
       </select>
     </label>
+    <span th:if="${#fields.hasErrors('airplaneId')}" th:errors="*{airplaneId}" style="color: red;"></span>
+
     <label>Notice board
-      <select name="noticeBoardId" required>
+      <select th:field="*{noticeBoardId}">
+        <option value="">-- Select notice board --</option>
         <option th:each="o : ${noticeBoards}"
                 th:value="${o.id}"
-                th:text="${o.date}"
-                th:selected="${o.id == flight.noticeBoardId}">option</option>
+                th:text="${o.date}">option</option>
       </select>
     </label>
+    <span th:if="${#fields.hasErrors('noticeBoardId')}" th:errors="*{noticeBoardId}" style="color: red;"></span>
+
     <label>Departure time
-      <input type="datetime-local" name="departureTime"
-             th:value="${#temporals.format(flight.departureTime, 'yyyy-MM-dd''T''HH:mm')}" required>
+      <input type="datetime-local" th:field="*{departureTime}">
     </label>
+    <span th:if="${#fields.hasErrors('departureTime')}" th:errors="*{departureTime}" style="color: red;"></span>
+
     <button type="submit">Save</button>
     <a th:href="@{/flights}">Cancel</a>
   </form>
