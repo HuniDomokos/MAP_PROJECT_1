@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+    <h1>Welcome to the application</h1>
+    <p>Select a module below to continue:</p>
+
+    <ul>
+        <li><a th:href="@{/airplanes}">Airplanes</a></li>
+        <li><a th:href="@{/notice-boards}">Notice Boards</a></li>
+        <li><a th:href="@{/passengers}">Passengers</a></li>
+        <li><a th:href="@{/flights}">Flights</a></li>
+        <li><a th:href="@{/tickets}">Tickets</a></li>
+        <li><a th:href="@{/luggage}">Luggage</a></li>
+        <li><a th:href="@{/staff}">Staff</a></li>
+        <li><a th:href="@{/flight-assignments}">Flight Assignments</a></li>
+    </ul>
+</main>
+</body>
+</html>
