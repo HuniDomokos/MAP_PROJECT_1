@@ -26,6 +26,8 @@ public class FlightService {
         }
         if (departureTime == null) {
             throw new IllegalArgumentException("Departure time must not be null");
+        } else if (departureTime.isBefore(LocalDate.now().atStartOfDay())) {
+            throw new IllegalArgumentException("DepartureTime cannot be in the past");
         }
         Airplane airplane = airplaneRepository.findById(airplaneId)
             .orElseThrow(() -> new IllegalArgumentException("Airplane not found: " + airplaneId));
