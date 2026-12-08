@@ -5,44 +5,41 @@
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main>
     <h1>Flight Details</h1>
-    <table>
-        <tr><th>ID</th><td th:text="${flight.id}">ID</td></tr>
+    <table th:with="airplane=${@airplaneService.getAirplaneById(flight.airplaneId)}, board=${@noticeBoardService.getNoticeBoardById(flight.noticeBoardId)}">
         <tr><th>Name</th><td th:text="${flight.name}">Name</td></tr>
-        <tr><th>Airplane ID</th><td th:text="${flight.airplaneId}">Airplane ID</td></tr>
-        <tr><th>Notice Board ID</th><td th:text="${flight.noticeBoardId}">Notice Board ID</td></tr>
-        <tr><th>Departure Time</th><td th:text="${flight.departureTime}">Departure</td></tr>
+        <tr><th>Airplane</th><td th:text="'Airplane ' + ${airplane.number} + ' (capacity ' + ${airplane.capacity} + ')'">Airplane</td></tr>
+        <tr><th>Notice board</th><td th:text="${board.date}">Date</td></tr>
+        <tr><th>Departure</th><td th:text="${#strings.replace(flight.departureTime, 'T', ' ')}">Departure</td></tr>
     </table>
 
     <h2>Booked Tickets</h2>
     <table>
         <thead>
-        <tr><th>Ticket ID</th><th>Passenger ID</th><th>Seat</th><th>Price</th></tr>
+        <tr><th>Passenger</th><th>Seat</th><th>Price</th></tr>
         </thead>
         <tbody>
         <tr th:each="t : ${flight.tickets}">
-            <td th:text="${t.id}">ID</td>
-            <td th:text="${t.passengerId}">Passenger</td>
+            <td th:text="${@passengerService.getPassengerById(t.passengerId).name}">Passenger</td>
             <td th:text="${t.seatNumber}">Seat</td>
             <td th:text="${t.price}">Price</td>
         </tr>
         <tr th:if="${#lists.isEmpty(flight.tickets)}">
-            <td colspan="4">No tickets booked for this flight.</td>
+            <td colspan="3">No tickets booked for this flight.</td>
         </tr>
         </tbody>
     </table>
 
-    <h2>Flight Assignments</h2>
+    <h2>Staff on this flight</h2>
     <table>
         <thead>
-        <tr><th>Assignment ID</th><th>Staff ID</th></tr>
+        <tr><th>Staff member</th></tr>
         </thead>
         <tbody>
         <tr th:each="a : ${flight.flightAssignments}">
-            <td th:text="${a.id}">ID</td>
-            <td th:text="${a.staffId}">Staff ID</td>
+            <td th:text="${@staffService.getStaffById(a.staffId).name}">Staff</td>
         </tr>
         <tr th:if="${#lists.isEmpty(flight.flightAssignments)}">
-            <td colspan="2">No staff assigned to this flight.</td>
+            <td>No staff assigned to this flight.</td>
         </tr>
         </tbody>
     </table>

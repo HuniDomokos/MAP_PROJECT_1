@@ -6,7 +6,6 @@
 <main>
   <h1>Passenger Details</h1>
   <table>
-    <tr><th>ID</th><td th:text="${passenger.id}">ID</td></tr>
     <tr><th>Name</th><td th:text="${passenger.name}">Name</td></tr>
     <tr><th>Currency</th><td th:text="${passenger.currency}">Currency</td></tr>
     <tr><th>Email</th><td th:text="${passenger.email}">Email</td></tr>
@@ -15,12 +14,12 @@
   <h2>Booked Tickets</h2>
   <table>
     <thead>
-    <tr><th>Ticket ID</th><th>Flight ID</th><th>Seat Number</th><th>Price</th></tr>
+    <tr><th>Flight</th><th>Departure</th><th>Seat Number</th><th>Price</th></tr>
     </thead>
     <tbody>
-    <tr th:each="t : ${passenger.tickets}">
-      <td th:text="${t.id}">ID</td>
-      <td th:text="${t.flightId}">Flight ID</td>
+    <tr th:each="t : ${passenger.tickets}" th:with="flight=${@flightService.getFlightById(t.flightId)}">
+      <td th:text="${flight.name}">Flight</td>
+      <td th:text="${#strings.replace(flight.departureTime, 'T', ' ')}">Departure</td>
       <td th:text="${t.seatNumber}">Seat</td>
       <td th:text="${t.price}">Price</td>
     </tr>

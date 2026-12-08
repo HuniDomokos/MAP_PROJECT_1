@@ -11,13 +11,19 @@ public class FlightService {
     private final CrudRepository<Flight, String> flightRepository;
     private final CrudRepository<Airplane, String> airplaneRepository;
     private final CrudRepository<NoticeBoard, String> noticeBoardRepository;
+    private final TicketService ticketService;
+    private final FlightAssignmentService assignmentService;
 
     public FlightService(CrudRepository<Flight, String> flightRepository,
                              CrudRepository<Airplane, String> airplaneRepository,
-                             CrudRepository<NoticeBoard, String> noticeBoardRepository) {
+                             CrudRepository<NoticeBoard, String> noticeBoardRepository,
+                             TicketService ticketService,
+                             FlightAssignmentService assignmentService) {
         this.flightRepository = flightRepository;
         this.airplaneRepository = airplaneRepository;
         this.noticeBoardRepository = noticeBoardRepository;
+        this.ticketService = ticketService;
+        this.assignmentService = assignmentService;
     }
 
     public Flight createFlight(String name, String airplaneId, String noticeBoardId, LocalDateTime departureTime) {
@@ -93,7 +99,14 @@ public class FlightService {
     public void deleteFlight(String id) {
         Flight flight = getFlightById(id);
         if (!flight.getTickets().isEmpty() || !flight.getFlightAssignments().isEmpty()) {
-            throw new IllegalStateException("Flight still has tickets or staff assignments");
+            // a flight that has already departed is deleted together with everything that belongs to it
+            if (!flight.getDepartureTime().isBefore(LocalDateTime.now())) {
+                throw new IllegalStateException("Flight still has tickets or staff assignments "
+                    + "(only flights that have already departed can be deleted together with them)");
+            }
+            // copies, because cancelling a ticket removes it from the flight's own list
+            new ArrayList<>(flight.getTickets()).forEach(t -> ticketService.cancelTicket(t.getId()));
+            new ArrayList<>(flight.getFlightAssignments()).forEach(a -> assignmentService.removeAssignment(a.getId()));
         }
         airplaneRepository.findById(flight.getAirplaneId()).ifPresent(a -> a.removeFlight(flight));
         noticeBoardRepository.findById(flight.getNoticeBoardId()).ifPresent(b -> b.removeFlight(flight));

@@ -5,9 +5,10 @@
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main>
   <h1>Luggage Details</h1>
-  <table>
-    <tr><th>ID</th><td th:text="${luggage.id}">ID</td></tr>
-    <tr><th>Ticket ID</th><td th:text="${luggage.ticketId}">Ticket ID</td></tr>
+  <table th:with="ticket=${@ticketService.getTicketById(luggage.ticketId)}">
+    <tr><th>Passenger</th><td th:text="${@passengerService.getPassengerById(ticket.passengerId).name}">Passenger</td></tr>
+    <tr><th>Flight</th><td th:text="${@flightService.getFlightById(ticket.flightId).name}">Flight</td></tr>
+    <tr><th>Ticket seat</th><td th:text="${ticket.seatNumber}">Seat</td></tr>
     <tr><th>Status</th><td th:text="${luggage.status}">Status</td></tr>
   </table>
 

@@ -6,24 +6,22 @@
 <main>
   <h1>Notice Board Details</h1>
   <table>
-    <tr><th>ID</th><td th:text="${noticeBoard.id}">ID</td></tr>
     <tr><th>Date</th><td th:text="${noticeBoard.date}">Date</td></tr>
   </table>
 
   <h2>Flights of the Day</h2>
   <table>
     <thead>
-    <tr><th>Flight ID</th><th>Name</th><th>Airplane ID</th><th>Departure Time</th></tr>
+    <tr><th>Name</th><th>Airplane</th><th>Departure Time</th></tr>
     </thead>
     <tbody>
     <tr th:each="f : ${noticeBoard.flightsOfTheDay}">
-      <td th:text="${f.id}">ID</td>
       <td th:text="${f.name}">Name</td>
-      <td th:text="${f.airplaneId}">Airplane ID</td>
-      <td th:text="${f.departureTime}">Departure</td>
+      <td th:text="'Airplane ' + ${@airplaneService.getAirplaneById(f.airplaneId).number}">Airplane</td>
+      <td th:text="${#strings.replace(f.departureTime, 'T', ' ')}">Departure</td>
     </tr>
     <tr th:if="${#lists.isEmpty(noticeBoard.flightsOfTheDay)}">
-      <td colspan="4">No flights scheduled on this notice board.</td>
+      <td colspan="3">No flights scheduled on this notice board.</td>
     </tr>
     </tbody>
   </table>

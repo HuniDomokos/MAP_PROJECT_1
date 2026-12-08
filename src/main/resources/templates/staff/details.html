@@ -6,7 +6,6 @@
 <main>
   <h1>Staff Details</h1>
   <table>
-    <tr><th>ID</th><td th:text="${staff.id}">ID</td></tr>
     <tr><th>Type</th><td th:text="${type == 'AIRLINE' ? 'Airline employee' : 'Airport employee'}">Type</td></tr>
     <tr><th>Name</th><td th:text="${staff.name}">Name</td></tr>
     <tr th:if="${type == 'AIRLINE'}"><th>Role</th><td th:text="${staff.role}">Role</td></tr>
@@ -18,12 +17,12 @@
     <h2>Flight Assignments</h2>
     <table>
       <thead>
-      <tr><th>Assignment ID</th><th>Flight ID</th></tr>
+      <tr><th>Flight</th><th>Departure</th></tr>
       </thead>
       <tbody>
-      <tr th:each="a : ${staff.assignments}">
-        <td th:text="${a.id}">ID</td>
-        <td th:text="${a.flightId}">Flight ID</td>
+      <tr th:each="a : ${staff.assignments}" th:with="flight=${@flightService.getFlightById(a.flightId)}">
+        <td th:text="${flight.name}">Flight</td>
+        <td th:text="${#strings.replace(flight.departureTime, 'T', ' ')}">Departure</td>
       </tr>
       <tr th:if="${#lists.isEmpty(staff.assignments)}">
         <td colspan="2">No flight assignments for this employee.</td>
