@@ -40,6 +40,11 @@ public class TicketService {
         Airplane airplane = airplaneRepository.findById(flight.getAirplaneId())
             .orElseThrow(() -> new IllegalStateException("Airplane of flight not found"));
 
+        String digits = seatNumber.replaceAll("\\D.*$", "");
+        if (!digits.isEmpty() && Integer.parseInt(digits) > airplane.getCapacity()) {
+            throw new IllegalArgumentException("Seat number cannot be higher than the airplane capacity (" + airplane.getCapacity() + ")");
+        }
+
         List<Ticket> flightTickets = getTicketsByFlight(flightId);
         if (flightTickets.size() >= airplane.getCapacity()) {
             throw new IllegalStateException("Flight is fully booked");
@@ -61,6 +66,7 @@ public class TicketService {
         if (seatNumber == null || seatNumber.isBlank()) {
             throw new IllegalArgumentException("Seat number must not be empty");
         }
+
         if (price < 0) {
             throw new IllegalArgumentException("Price must not be negative");
         }
@@ -83,6 +89,11 @@ public class TicketService {
             .anyMatch(t -> t.getSeatNumber().equals(seatNumber));
         if (seatTaken) {
             throw new IllegalStateException("Seat already taken: " + seatNumber);
+        }
+
+        String digits = seatNumber.replaceAll("\\D.*$", "");
+        if (!digits.isEmpty() && Integer.parseInt(digits) > airplane.getCapacity()) {
+            throw new IllegalArgumentException("Seat number cannot be higher than the airplane capacity (" + airplane.getCapacity() + ")");
         }
 
         // keep the in-memory relation lists in sync when the references change
