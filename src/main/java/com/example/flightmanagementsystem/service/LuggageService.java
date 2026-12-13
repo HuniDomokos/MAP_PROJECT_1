@@ -6,14 +6,18 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 import java.time.*;
 
+import static com.example.flightmanagementsystem.model.Luggage.Status.LOADED;
+
 @Service
 public class LuggageService {
     private final CrudRepository<Luggage, String> luggageRepository;
     private final CrudRepository<Ticket, String> ticketRepository;
+    private final CrudRepository<Flight, String> flightRepository;
 
-    public LuggageService(CrudRepository<Luggage, String> luggageRepository, CrudRepository<Ticket, String> ticketRepository) {
+    public LuggageService(CrudRepository<Luggage, String> luggageRepository, CrudRepository<Ticket, String> ticketRepository, CrudRepository<Flight, String> flightRepository) {
         this.luggageRepository = luggageRepository;
         this.ticketRepository = ticketRepository;
+        this.flightRepository = flightRepository;
     }
 
     public Luggage registerLuggage(String ticketId) {
@@ -43,8 +47,15 @@ public class LuggageService {
 
     public void deleteLuggage(String id) {
         Luggage luggage = getLuggageById(id);
+        Ticket ticket = ticketRepository.findById(luggage.getTicketId()).orElse(null);
+        boolean flightOver = ticket != null && flightRepository.findById(ticket.getFlightId())
+                .map(f -> f.getDepartureTime().isBefore(LocalDateTime.now())).orElse(false);
+        // loaded luggage is on the plane: it can only be deleted once the flight has departed
+        if (luggage.getStatus() == LOADED && !flightOver) {
+            throw new IllegalStateException("Loaded luggage cannot be deleted before the flight has departed");
+        }
         ticketRepository.findById(luggage.getTicketId())
-            .ifPresent(ticket -> ticket.removeLuggage(luggage));
+            .ifPresent(ticket_ -> ticket_.removeLuggage(luggage));
         luggageRepository.deleteById(id);
     }
 

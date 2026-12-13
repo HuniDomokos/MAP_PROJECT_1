@@ -10,11 +10,17 @@ import java.time.*;
 public class StaffService {
     private final CrudRepository<Staff, String> staffRepository;
     private final CrudRepository<FlightAssignment, String> flightAssignmentRepository;
+    private final CrudRepository<Flight, String> flightRepository;
+    private final FlightAssignmentService assignmentService;
 
     public StaffService(CrudRepository<Staff, String> staffRepository,
-                        CrudRepository<FlightAssignment, String> flightAssignmentRepository) {
+                        CrudRepository<FlightAssignment, String> flightAssignmentRepository,
+                        CrudRepository<Flight, String> flightRepository,
+                        FlightAssignmentService assignmentService) {
         this.staffRepository = staffRepository;
         this.flightAssignmentRepository = flightAssignmentRepository;
+        this.flightRepository = flightRepository;
+        this.assignmentService = assignmentService;
     }
 
     public AirlineEmployee createAirlineEmployee(String name, String role) {
@@ -67,11 +73,19 @@ public class StaffService {
 
     public void deleteStaff(String id) {
         Staff staff = getStaffById(id);
-        boolean assigned = flightAssignmentRepository.findAll().stream()
-                .anyMatch(a -> a.getStaffId().equals(id));
-        if (assigned) {
-            throw new IllegalStateException("Staff still has flight assignments");
+        List<FlightAssignment> assignments = flightAssignmentRepository.findAll().stream()
+                .filter(a -> a.getStaffId().equals(id))
+                .toList();
+        // assignments to flights that have already departed are deleted together with the staff member
+        LocalDateTime now = LocalDateTime.now();
+        boolean upcoming = assignments.stream().anyMatch(a ->
+                flightRepository.findById(a.getFlightId())
+                        .map(f -> !f.getDepartureTime().isBefore(now))
+                        .orElse(false));
+        if (upcoming) {
+            throw new IllegalStateException("Staff still has assignments to flights that have not departed yet");
         }
+        assignments.forEach(a -> assignmentService.removeAssignment(a.getId()));
         staffRepository.deleteById(id);
     }
 

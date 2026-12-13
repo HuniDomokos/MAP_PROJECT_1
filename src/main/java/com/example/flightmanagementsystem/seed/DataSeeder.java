@@ -166,5 +166,45 @@ public class DataSeeder implements CommandLineRunner {
             assignments.assignStaff(flightList.get(2 * i).getId(), airlineStaff.get(i).getId());
             assignments.assignStaff(flightList.get(2 * i + 1).getId(), airlineStaff.get(i).getId());
         }
+
+        seedDemoCases(airlineStaff.get(0), passengerList, first);
+    }
+
+    /**
+     * Extra records that make the business rules easy to show in a demo:
+     *  - a flight that has already departed, with tickets, luggage and a staff assignment
+     *    (delete it: everything that belongs to it is deleted too)
+     *  - a flight on a 2-seat airplane that is already full (a third ticket is refused,
+     *    and so is a seat number above the capacity)
+     *  - a passenger whose only ticket is for the departed flight (deleting the passenger deletes the ticket)
+     *  - an airplane without flights and a passenger without tickets (these can be deleted)
+     */
+    private void seedDemoCases(AirlineEmployee crewMember, List<Passenger> people, LocalDate firstBoardDay) {
+        // flight of today at 00:30: already departed, so it can be deleted with everything on it
+        NoticeBoard today = boards.createNoticeBoard(LocalDate.now());
+        Airplane oldPlane = airplanes.createAirplane(111, 100);
+        Flight departed = flights.createFlight("RO001 Cluj - Budapest (already departed)",
+                oldPlane.getId(), today.getId(), LocalDate.now().atTime(0, 30));
+        String t1 = tickets.bookTicket(people.get(0).getId(), departed.getId(), "2A", 79.0).getId();
+        tickets.bookTicket(people.get(1).getId(), departed.getId(), "2B", 79.0);
+        luggage.registerLuggage(t1);
+        // only has a ticket for the departed flight: can be deleted (the ticket goes with the passenger)
+        Passenger pastTraveler = passengers.createPassenger("Past Traveler", "EUR", "past.traveler@example.com");
+        luggage.registerLuggage(tickets.bookTicket(pastTraveler.getId(), departed.getId(), "3A", 79.0).getId());
+        assignments.assignStaff(departed.getId(), crewMember.getId());
+        // only works on the departed flight: can be deleted (the assignment goes with the staff member)
+        assignments.assignStaff(departed.getId(), staff.createAirlineEmployee("Past Crew", "Flight attendant").getId());
+
+        // full flight: the airplane has only 2 seats
+        NoticeBoard fullDay = boards.createNoticeBoard(firstBoardDay.plusDays(10));
+        Airplane tiny = airplanes.createAirplane(112, 2);
+        Flight full = flights.createFlight("RO112 Cluj - Oslo (full)",
+                tiny.getId(), fullDay.getId(), fullDay.getDate().atTime(9, 0));
+        tickets.bookTicket(people.get(2).getId(), full.getId(), "1A", 199.0);
+        tickets.bookTicket(people.get(3).getId(), full.getId(), "2A", 199.0);
+
+        // can be deleted without any error
+        airplanes.createAirplane(113, 100);
+        passengers.createPassenger("Demo Spare", "EUR", "demo.spare@example.com");
     }
 }

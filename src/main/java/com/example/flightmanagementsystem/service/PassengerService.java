@@ -9,9 +9,15 @@ import java.time.*;
 @Service
 public class PassengerService {
     private final CrudRepository<Passenger, String> passengerRepository;
+    private final CrudRepository<Flight, String> flightRepository;
+    private final TicketService ticketService;
 
-    public PassengerService(CrudRepository<Passenger, String> passengerRepository) {
+    public PassengerService(CrudRepository<Passenger, String> passengerRepository,
+                            CrudRepository<Flight, String> flightRepository,
+                            TicketService ticketService) {
         this.passengerRepository = passengerRepository;
+        this.flightRepository = flightRepository;
+        this.ticketService = ticketService;
     }
 
     public Passenger createPassenger(String name, String currency, String email) {
@@ -40,9 +46,17 @@ public class PassengerService {
 
     public void deletePassenger(String id) {
         Passenger passenger = getPassengerById(id);
-        if (!passenger.getTickets().isEmpty()) {
-            throw new IllegalStateException("Passenger still has tickets");
+        // tickets for flights that have already departed are deleted together with the passenger
+        LocalDateTime now = LocalDateTime.now();
+        boolean upcoming = passenger.getTickets().stream().anyMatch(t ->
+            flightRepository.findById(t.getFlightId())
+                .map(f -> !f.getDepartureTime().isBefore(now))
+                .orElse(false));
+        if (upcoming) {
+            throw new IllegalStateException("Passenger still has tickets for flights that have not departed yet");
         }
+        // copy, because cancelling a ticket removes it from the passenger's own list
+        new ArrayList<>(passenger.getTickets()).forEach(t -> ticketService.cancelTicket(t.getId()));
         passengerRepository.deleteById(id);
     }
 

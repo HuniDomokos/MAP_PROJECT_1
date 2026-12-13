@@ -9,9 +9,11 @@ import java.time.*;
 @Service
 public class NoticeBoardService {
     private final CrudRepository<NoticeBoard, String> noticeBoardRepository;
+    private final FlightService flightService;
 
-    public NoticeBoardService(CrudRepository<NoticeBoard, String> noticeBoardRepository) {
+    public NoticeBoardService(CrudRepository<NoticeBoard, String> noticeBoardRepository, FlightService flightService) {
         this.noticeBoardRepository = noticeBoardRepository;
+        this.flightService = flightService;
     }
 
     public NoticeBoard createNoticeBoard(LocalDate date) {
@@ -47,9 +49,13 @@ public class NoticeBoardService {
 
     public void deleteNoticeBoard(String id) {
         NoticeBoard board = getNoticeBoardById(id);
-        if (!board.getFlightsOfTheDay().isEmpty()) {
-            throw new IllegalStateException("Notice board still has flights");
+        // flights that have already departed are deleted together with the notice board
+        LocalDateTime now = LocalDateTime.now();
+        if (board.getFlightsOfTheDay().stream().anyMatch(f -> !f.getDepartureTime().isBefore(now))) {
+            throw new IllegalStateException("Notice board still has flights that have not departed yet");
         }
+        // copy, because deleting a flight removes it from the notice board's own list
+        new ArrayList<>(board.getFlightsOfTheDay()).forEach(f -> flightService.deleteFlight(f.getId()));
         noticeBoardRepository.deleteById(id);
     }
 }

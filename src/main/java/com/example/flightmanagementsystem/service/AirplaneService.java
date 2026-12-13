@@ -9,9 +9,11 @@ import java.time.*;
 @Service
 public class AirplaneService {
     private final CrudRepository<Airplane, String> airplaneRepository;
+    private final FlightService flightService;
 
-    public AirplaneService(CrudRepository<Airplane, String> airplaneRepository) {
+    public AirplaneService(CrudRepository<Airplane, String> airplaneRepository, FlightService flightService) {
         this.airplaneRepository = airplaneRepository;
+        this.flightService = flightService;
     }
 
     public Airplane createAirplane(int number, int capacity) {
@@ -45,9 +47,13 @@ public class AirplaneService {
 
     public void deleteAirplane(String id) {
         Airplane airplane = getAirplaneById(id);
-        if (!airplane.getFlights().isEmpty()) {
-            throw new IllegalStateException("Airplane still has flights");
+        // flights that have already departed are deleted together with the airplane
+        LocalDateTime now = LocalDateTime.now();
+        if (airplane.getFlights().stream().anyMatch(f -> !f.getDepartureTime().isBefore(now))) {
+            throw new IllegalStateException("Airplane still has flights that have not departed yet");
         }
+        // copy, because deleting a flight removes it from the airplane's own list
+        new ArrayList<>(airplane.getFlights()).forEach(f -> flightService.deleteFlight(f.getId()));
         airplaneRepository.deleteById(id);
     }
 

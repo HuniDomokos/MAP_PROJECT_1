@@ -68,6 +68,11 @@ public class FlightService {
             throw new IllegalArgumentException("Departure time must not be null");
         }
         Flight flight = getFlightById(id);
+        // a flight that is still to come cannot be moved into the past (old flights stay editable)
+        LocalDateTime now = LocalDateTime.now();
+        if (departureTime.isBefore(now) && !flight.getDepartureTime().isBefore(now)) {
+            throw new IllegalArgumentException("A flight that has not departed yet cannot be moved into the past");
+        }
         Airplane airplane = airplaneRepository.findById(airplaneId)
             .orElseThrow(() -> new IllegalArgumentException("Airplane not found: " + airplaneId));
         NoticeBoard board = noticeBoardRepository.findById(noticeBoardId)
