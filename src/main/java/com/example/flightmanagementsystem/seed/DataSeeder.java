@@ -167,7 +167,8 @@ public class DataSeeder implements CommandLineRunner {
             assignments.assignStaff(flightList.get(2 * i + 1).getId(), airlineStaff.get(i).getId());
         }
 
-        seedDemoCases(airlineStaff.get(0), passengerList, first);
+        Flight departed = seedDemoCases(airlineStaff.get(0), passengerList, first);
+        seedMoreCases(departed, first);
     }
 
     /**
@@ -179,32 +180,185 @@ public class DataSeeder implements CommandLineRunner {
      *  - a passenger whose only ticket is for the departed flight (deleting the passenger deletes the ticket)
      *  - an airplane without flights and a passenger without tickets (these can be deleted)
      */
-    private void seedDemoCases(AirlineEmployee crewMember, List<Passenger> people, LocalDate firstBoardDay) {
+    private Flight seedDemoCases(AirlineEmployee crewMember, List<Passenger> people, LocalDate firstBoardDay) {
         // flight of today at 00:30: already departed, so it can be deleted with everything on it
         NoticeBoard today = boards.createNoticeBoard(LocalDate.now());
         Airplane oldPlane = airplanes.createAirplane(111, 100);
-        Flight departed = flights.createFlight("RO001 Cluj - Budapest (already departed)",
+        Flight departed = flights.createFlight("RO001 Cluj - Budapest (No error: departed flight, deleted with its tickets, luggage and assignments)",
                 oldPlane.getId(), today.getId(), LocalDate.now().atTime(0, 30));
         String t1 = tickets.bookTicket(people.get(0).getId(), departed.getId(), "2A", 79.0).getId();
         tickets.bookTicket(people.get(1).getId(), departed.getId(), "2B", 79.0);
         luggage.registerLuggage(t1);
         // only has a ticket for the departed flight: can be deleted (the ticket goes with the passenger)
-        Passenger pastTraveler = passengers.createPassenger("Past Traveler", "EUR", "past.traveler@example.com");
+        Passenger pastTraveler = passengers.createPassenger("Past Traveler (No error: only past tickets, deleted with the passenger)", "EUR", "past.traveler@example.com");
         luggage.registerLuggage(tickets.bookTicket(pastTraveler.getId(), departed.getId(), "3A", 79.0).getId());
         assignments.assignStaff(departed.getId(), crewMember.getId());
         // only works on the departed flight: can be deleted (the assignment goes with the staff member)
-        assignments.assignStaff(departed.getId(), staff.createAirlineEmployee("Past Crew", "Flight attendant").getId());
+        assignments.assignStaff(departed.getId(), staff.createAirlineEmployee("Past Crew (No error: only past assignments, deleted with the staff member)", "Flight attendant").getId());
 
         // full flight: the airplane has only 2 seats
         NoticeBoard fullDay = boards.createNoticeBoard(firstBoardDay.plusDays(10));
         Airplane tiny = airplanes.createAirplane(112, 2);
-        Flight full = flights.createFlight("RO112 Cluj - Oslo (full)",
+        Flight full = flights.createFlight("RO112 Cluj - Oslo (Flight is fully booked)",
                 tiny.getId(), fullDay.getId(), fullDay.getDate().atTime(9, 0));
         tickets.bookTicket(people.get(2).getId(), full.getId(), "1A", 199.0);
         tickets.bookTicket(people.get(3).getId(), full.getId(), "2A", 199.0);
 
         // can be deleted without any error
         airplanes.createAirplane(113, 100);
-        passengers.createPassenger("Demo Spare", "EUR", "demo.spare@example.com");
+        passengers.createPassenger("Demo Spare (No error: no tickets, deletable)", "EUR", "demo.spare@example.com");
+        return departed;
+    }
+
+    /**
+     * More records, so that every entity has at least 30. The text in parentheses in a name says
+     * which error (or "No error") the record is meant to show, so it is easy to find in the lists.
+     */
+    private void seedMoreCases(Flight departed, LocalDate first) {
+        // airplanes {number, capacity}
+        int[][] planeData = {{201, 2}, {202, 3}, {203, 3}, {204, 120}, {205, 150}, {206, 160}, {207, 170}, {208, 180}, {209, 190}, {210, 200}, {211, 130}, {212, 140}, {213, 150}, {214, 160}, {215, 170}, {216, 180}, {217, 190}};
+        List<Airplane> morePlanes = new ArrayList<>();
+        for (int[] p : planeData) {
+            morePlanes.add(airplanes.createAirplane(p[0], p[1]));
+        }
+
+        // notice boards: the days after the ones used above
+        List<NoticeBoard> moreBoards = new ArrayList<>();
+        for (int i = 0; i < 19; i++) {
+            moreBoards.add(boards.createNoticeBoard(first.plusDays(11 + i)));
+        }
+
+        // flights {name, airplane index, notice board index}
+        Object[][] flightData = {
+            {"RO201 Cluj - Oslo (Flight is fully booked)", 0, 0},
+            {"RO202 Cluj - Rome (Seat number cannot be higher than the airplane capacity)", 1, 1},
+            {"RO203 Iasi - Lyon (Airplane is too small for the tickets already booked on this flight)", 2, 2},
+            {"RO204 Sibiu - Milan (Flight still has tickets or staff assignments)", 3, 3},
+            {"RO205 Bucharest - Madrid (Seat already taken)", 4, 4},
+            {"RO206 Cluj - Dublin (Staff already assigned to this flight)", 5, 5},
+            {"RO207 Timisoara - Paris (Airplane still has flights that have not departed yet)", 6, 6},
+            {"RO208 Oradea - Vienna (Notice board still has flights that have not departed yet)", 7, 7},
+            {"RO209 Cluj - Athens (A flight that has not departed yet cannot be moved into the past)", 8, 8},
+            {"RO210 Brasov - Zurich (Departure date must match the notice board date)", 9, 9},
+            {"RO211 Cluj - Lisbon (Loaded luggage cannot be deleted before the flight has departed)", 10, 10},
+            {"RO212 Iasi - Warsaw (Invalid transition: DELIVERED -> LOADED)", 11, 11},
+            {"RO213 Cluj - Prague (Passenger still has tickets for flights that have not departed yet)", 12, 12},
+            {"RO214 Sibiu - Berlin (Staff still has assignments to flights that have not departed yet)", 13, 13},
+            {"RO215 Cluj - Warsaw", 14, 14},
+            {"RO216 Iasi - Brussels", 15, 15},
+            {"RO217 Bucharest - Dublin", 16, 16},
+            {"RO218 Cluj - Stockholm", 3, 3},
+            {"RO219 Timisoara - Hamburg", 4, 4}
+        };
+        List<Flight> moreFlights = new ArrayList<>();
+        for (Object[] f : flightData) {
+            NoticeBoard board = moreBoards.get((Integer) f[2]);
+            moreFlights.add(flights.createFlight((String) f[0], morePlanes.get((Integer) f[1]).getId(),
+                    board.getId(), board.getDate().atTime(10, 0)));
+        }
+
+        // passengers {name, currency, email}
+        String[][] passengerData = {
+            {"Radu Ilie", "RON", "radu.ilie@example.com"},
+            {"Sofia Neagu", "EUR", "sofia.neagu@example.com"},
+            {"Tudor Vasile", "RON", "tudor.vasile@example.com"},
+            {"Ema Cristea", "EUR", "ema.cristea@example.com"},
+            {"Victor Matei (Email address is already registered)", "EUR", "victor.matei@example.com"},
+            {"Irina Barbu", "RON", "irina.barbu@example.com"},
+            {"Paul Enache", "USD", "paul.enache@example.com"},
+            {"Dana Pop", "EUR", "dana.pop@example.com"},
+            {"Mara Toma (Loaded luggage cannot be deleted before the flight has departed)", "RON", "mara.toma@example.com"},
+            {"Ioan Sima (Invalid transition: DELIVERED -> LOADED)", "EUR", "ioan.sima@example.com"},
+            {"Lena Voicu (Passenger still has tickets for flights that have not departed yet)", "EUR", "lena.voicu@example.com"},
+            {"Cosmin Radu (No error: no tickets, deletable)", "RON", "cosmin.radu@example.com"},
+            {"Nora Pavel (No error: no tickets, deletable)", "EUR", "nora.pavel@example.com"},
+            {"Alex Stoica (No error: only past tickets, deleted with the passenger)", "USD", "alex.stoica@example.com"},
+            {"Bia Lungu (No error: only past tickets, deleted with the passenger)", "EUR", "bia.lungu@example.com"},
+            {"Ciprian Dobre", "RON", "ciprian.dobre@example.com"},
+            {"Teo Marin", "EUR", "teo.marin@example.com"},
+            {"Ana Mocanu", "RON", "ana.mocanu@example.com"}
+        };
+        List<Passenger> morePassengers = new ArrayList<>();
+        for (String[] p : passengerData) {
+            morePassengers.add(passengers.createPassenger(p[0], p[1], p[2]));
+        }
+
+        // tickets {passenger index, flight index (-1 = the departed flight), seat, price}
+        Object[][] ticketData = {
+            {0, 0, "1A", 80.0},
+            {1, 0, "2A", 85.0},
+            {2, 1, "1A", 90.0},
+            {3, 2, "1A", 95.0},
+            {4, 2, "1B", 100.0},
+            {5, 2, "1C", 105.0},
+            {6, 3, "1A", 110.0},
+            {7, 4, "1A", 115.0},
+            {8, 10, "1A", 120.0},
+            {9, 11, "1A", 125.0},
+            {10, 12, "1A", 130.0},
+            {13, -1, "4A", 135.0},
+            {14, -1, "4B", 140.0},
+            {15, 14, "1A", 145.0},
+            {16, 15, "1A", 150.0},
+            {17, 16, "1A", 155.0},
+            {15, 17, "1A", 160.0},
+            {16, 18, "1A", 165.0}
+        };
+        List<String> moreTicketIds = new ArrayList<>();
+        for (Object[] t : ticketData) {
+            int flightIndex = (Integer) t[1];
+            Flight flight = flightIndex < 0 ? departed : moreFlights.get(flightIndex);
+            moreTicketIds.add(tickets.bookTicket(morePassengers.get((Integer) t[0]).getId(), flight.getId(),
+                    (String) t[2], (Double) t[3]).getId());
+        }
+
+        // luggage {ticket index, 0 = CHECKED_IN, 1 = LOADED, 2 = DELIVERED}
+        int[][] luggageData = {{8, 1}, {9, 2}, {11, 1}, {12, 2}, {0, 0}, {1, 1}, {2, 0}, {3, 0}, {4, 1}, {5, 0}, {6, 0}, {7, 1}, {10, 0}, {13, 0}, {14, 1}, {15, 2}, {16, 0}, {17, 0}, {0, 0}, {1, 0}};
+        for (int[] l : luggageData) {
+            Luggage item = luggage.registerLuggage(moreTicketIds.get(l[0]));
+            if (l[1] >= 1) {
+                luggage.updateStatus(item.getId(), Luggage.Status.LOADED);
+            }
+            if (l[1] >= 2) {
+                luggage.updateStatus(item.getId(), Luggage.Status.DELIVERED);
+            }
+        }
+
+        // staff {A = airline or P = airport, name, role or designation, department}
+        String[][] staffData = {
+            {"A", "Mihaela Cojocaru (Staff still has assignments to flights that have not departed yet)", "Captain", ""},
+            {"A", "Gabriel Neagu (Staff already assigned to this flight)", "First Officer", ""},
+            {"A", "Elvira Pascu (Staff still has assignments to flights that have not departed yet)", "Purser", ""},
+            {"P", "Teodor Nita", "Dispatcher", "Operations"},
+            {"A", "Past Crew 2 (No error: only past assignments, deleted with the staff member)", "Flight Attendant", ""},
+            {"A", "Past Crew 3 (No error: only past assignments, deleted with the staff member)", "Flight Attendant", ""},
+            {"A", "Corina Albu", "Captain", ""},
+            {"A", "Silviu Moga", "First Officer", ""},
+            {"A", "Raluca Anton", "Flight Attendant", ""},
+            {"A", "Bogdan Preda", "Purser", ""},
+            {"P", "Vasile Dragan", "Marshaller", "Ramp Services"},
+            {"P", "Oana Fulga", "Agent", "Check-in"},
+            {"P", "Lucian Bota", "Technician", "Maintenance"},
+            {"P", "Anca Rusu (No error: no assignments, deletable)", "Agent", "Baggage handling"},
+            {"P", "Mircea Dan (No error: no assignments, deletable)", "Agent", "Check-in"},
+            {"P", "Petra Szabo (No error: no assignments, deletable)", "Technician", "Maintenance"},
+            {"P", "Hanna Fischer", "Supervisor", "Security"},
+            {"P", "Jonas Keller", "Controller", "Air traffic control"},
+            {"P", "Zsolt Kiss", "Technician", "Maintenance"},
+            {"P", "Daria Lupu", "Agent", "Check-in"}
+        };
+        List<String> moreStaffIds = new ArrayList<>();
+        for (String[] s : staffData) {
+            moreStaffIds.add(s[0].equals("A")
+                    ? staff.createAirlineEmployee(s[1], s[2]).getId()
+                    : staff.createAirportEmployee(s[1], s[2], s[3]).getId());
+        }
+
+        // assignments {flight index (-1 = the departed flight), staff index}
+        int[][] assignmentData = {{3, 0}, {5, 1}, {13, 2}, {13, 3}, {-1, 4}, {-1, 5}, {14, 6}, {15, 7}, {16, 8}, {17, 9}, {18, 6}, {14, 10}, {15, 11}, {16, 12}, {0, 7}, {1, 8}, {2, 9}, {4, 6}, {10, 7}, {11, 8}};
+        for (int[] a : assignmentData) {
+            Flight flight = a[0] < 0 ? departed : moreFlights.get(a[0]);
+            assignments.assignStaff(flight.getId(), moreStaffIds.get(a[1]));
+        }
     }
 }

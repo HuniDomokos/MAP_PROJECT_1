@@ -78,4 +78,164 @@
   "departureTime" : "2026-11-13T14:45:00",
   "tickets" : [ ],
   "flightAssignments" : [ ]
+}, {
+  "id" : "c067b646-6101-5326-99df-f2f8d336faea",
+  "name" : "RO201 Cluj - Oslo (Flight is fully booked)",
+  "noticeBoardId" : "66d8d191-087d-51a9-a40d-614b6c1faa8c",
+  "airplaneId" : "fd8a0a6f-7134-5fe4-a479-a0e7e5f95cfb",
+  "departureTime" : "2027-02-01T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "88ee568e-b217-54a6-9bba-6e160287e86e",
+  "name" : "RO202 Cluj - Rome (Seat number cannot be higher than the airplane capacity)",
+  "noticeBoardId" : "9ad762ca-f9d0-557e-804c-53c9a8dbc490",
+  "airplaneId" : "e7d9d7f9-ae6d-54e5-a39a-81e3514c07b0",
+  "departureTime" : "2027-02-02T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "6495e804-9d03-5706-82e3-2e08f0207e37",
+  "name" : "RO203 Iasi - Lyon (Airplane is too small for the tickets already booked on this flight)",
+  "noticeBoardId" : "1477b8bb-f8a7-5a39-a7fa-f754941c9d3c",
+  "airplaneId" : "19368b96-9f23-55d5-acb4-142918e2248c",
+  "departureTime" : "2027-02-03T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "b94f46ef-bae3-55ed-95cd-cea2fa660d58",
+  "name" : "RO204 Sibiu - Milan (Flight still has tickets or staff assignments)",
+  "noticeBoardId" : "25db1403-4e01-5bf1-974d-c45fd2ac6f0d",
+  "airplaneId" : "ca3ed6fb-350d-51cb-a05a-7cfb1b3d77b9",
+  "departureTime" : "2027-02-04T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "0509d7eb-00db-5b4b-b57a-60b5c6039bcc",
+  "name" : "RO205 Bucharest - Madrid (Seat already taken)",
+  "noticeBoardId" : "c681949d-c0d1-5afa-9d02-bb76a5c3a5b0",
+  "airplaneId" : "0c7b4db2-16e9-57f1-a148-f66d55c85214",
+  "departureTime" : "2027-02-05T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "461d134b-15e2-5880-80ee-c9ce90b927ca",
+  "name" : "RO206 Cluj - Dublin (Staff already assigned to this flight)",
+  "noticeBoardId" : "106ac609-da66-51bb-9202-a864d678eb35",
+  "airplaneId" : "ae7cd1cc-5f14-54f9-a8d5-6db4beee6bf4",
+  "departureTime" : "2027-02-06T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "9c9b818b-0f49-505a-9814-422ba86fa2a8",
+  "name" : "RO207 Timisoara - Paris (Airplane still has flights that have not departed yet)",
+  "noticeBoardId" : "207add6b-ded6-5697-b493-e89c9b8c4ee4",
+  "airplaneId" : "a341f101-8ab2-57b3-bb4d-c9fc60f53aca",
+  "departureTime" : "2027-02-07T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "9ac342e6-c2ec-59b3-b1d2-705878bd63db",
+  "name" : "RO208 Oradea - Vienna (Notice board still has flights that have not departed yet)",
+  "noticeBoardId" : "b57e1b10-a34d-5beb-b617-5b466e2a25e2",
+  "airplaneId" : "1835172b-16e2-57ef-9c01-d3a65f580e57",
+  "departureTime" : "2027-02-08T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "d8471569-e6b4-5853-8526-323a3d064e36",
+  "name" : "RO209 Cluj - Athens (A flight that has not departed yet cannot be moved into the past)",
+  "noticeBoardId" : "0dd3fb03-59c8-500d-a279-c7f12686e8f4",
+  "airplaneId" : "569e2348-650c-5596-a413-417af00ce0ee",
+  "departureTime" : "2027-02-09T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "e756d096-cc68-5bbe-92ce-0c7f2b06354a",
+  "name" : "RO210 Brasov - Zurich (Departure date must match the notice board date)",
+  "noticeBoardId" : "8c5c3989-5578-5b6d-ba1e-1b30b26c137e",
+  "airplaneId" : "7a231437-b000-5dbf-8d60-f1c8927abca7",
+  "departureTime" : "2027-02-10T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "d223a3c9-efe3-5a06-b187-778f1842675c",
+  "name" : "RO211 Cluj - Lisbon (Loaded luggage cannot be deleted before the flight has departed)",
+  "noticeBoardId" : "94948422-ae76-5ec0-955f-bba373c3bf7b",
+  "airplaneId" : "53d0efe4-0c67-5f37-8f05-b2d1fba1d913",
+  "departureTime" : "2027-02-11T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "ca12443c-e86f-5c42-9697-66d788543545",
+  "name" : "RO212 Iasi - Warsaw (Invalid transition: DELIVERED -> LOADED)",
+  "noticeBoardId" : "e37c2335-f288-51eb-ae08-c6aa436dfc02",
+  "airplaneId" : "ba8e3393-b878-5716-a2bb-bcf3512816fb",
+  "departureTime" : "2027-02-12T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "fad6199f-b862-5ab6-9bce-45f689222866",
+  "name" : "RO213 Cluj - Prague (Passenger still has tickets for flights that have not departed yet)",
+  "noticeBoardId" : "c60684e8-ab68-5841-8ae0-c8d20f63a6fa",
+  "airplaneId" : "9db02481-b051-532a-b8a0-c7c078b50dff",
+  "departureTime" : "2027-02-13T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "b9fd1ccc-87e1-5ff6-9c9d-f4e7067ef1d3",
+  "name" : "RO214 Sibiu - Berlin (Staff still has assignments to flights that have not departed yet)",
+  "noticeBoardId" : "827704c1-bb20-5299-adeb-83cb03024095",
+  "airplaneId" : "fce6d118-54b3-5a7d-be7f-45a427a88bf0",
+  "departureTime" : "2027-02-14T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "d884839e-12cb-59b4-a7dd-9d9bc2008db1",
+  "name" : "RO215 Cluj - Warsaw",
+  "noticeBoardId" : "c10bb370-983c-5272-8359-84706cc1f6ae",
+  "airplaneId" : "6784e8c4-6fec-582b-a4da-f4ac0e128b27",
+  "departureTime" : "2027-02-15T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "3474e157-0c41-5119-868c-8c166699f39b",
+  "name" : "RO216 Iasi - Brussels",
+  "noticeBoardId" : "6964cd89-2693-51db-9463-12b4a3090f33",
+  "airplaneId" : "c5d5322b-2dcd-5805-9a5b-41788297ff4f",
+  "departureTime" : "2027-02-16T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "b3fd227b-676c-5951-b9b2-cbfe81c232c8",
+  "name" : "RO217 Bucharest - Dublin",
+  "noticeBoardId" : "d4ef0cf8-d5ba-5795-b5a4-20dfe2bceada",
+  "airplaneId" : "b642c7b0-6fde-5835-9ac4-171f94111418",
+  "departureTime" : "2027-02-17T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "ca8fe124-b859-5d64-ab8b-a4cf693c5711",
+  "name" : "RO218 Cluj - Stockholm",
+  "noticeBoardId" : "25db1403-4e01-5bf1-974d-c45fd2ac6f0d",
+  "airplaneId" : "ca3ed6fb-350d-51cb-a05a-7cfb1b3d77b9",
+  "departureTime" : "2027-02-04T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "8e29e2e1-f56e-592f-9047-a3ae060f6dc7",
+  "name" : "RO219 Timisoara - Hamburg",
+  "noticeBoardId" : "c681949d-c0d1-5afa-9d02-bb76a5c3a5b0",
+  "airplaneId" : "0c7b4db2-16e9-57f1-a148-f66d55c85214",
+  "departureTime" : "2027-02-05T10:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
+}, {
+  "id" : "08b89e4d-e63f-5287-b37e-f00f7b41c009",
+  "name" : "RO111 Cluj - Oslo (Flight is fully booked)",
+  "noticeBoardId" : "a84f5649-adab-543f-a758-50ae185a9726",
+  "airplaneId" : "e56e4e86-4f32-5d3b-b864-ea46afc57b05",
+  "departureTime" : "2027-06-01T09:00:00",
+  "tickets" : [],
+  "flightAssignments" : []
 } ]

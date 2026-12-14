@@ -53,4 +53,99 @@
   "name" : "David Nagy",
   "currency" : "RON",
   "email" : "david@example.com"
+}, {
+  "id" : "c405c442-d6c6-5e40-8ed6-c62edcbdf87c",
+  "name" : "Radu Ilie",
+  "currency" : "RON",
+  "email" : "radu.ilie@example.com"
+}, {
+  "id" : "d2c5caa5-2058-580f-b46b-e0d66af61cbe",
+  "name" : "Sofia Neagu",
+  "currency" : "EUR",
+  "email" : "sofia.neagu@example.com"
+}, {
+  "id" : "b691d074-6dfb-59b6-8c78-009d85449e41",
+  "name" : "Tudor Vasile",
+  "currency" : "RON",
+  "email" : "tudor.vasile@example.com"
+}, {
+  "id" : "04207bb4-dee4-5b31-8457-519a41143a7f",
+  "name" : "Ema Cristea",
+  "currency" : "EUR",
+  "email" : "ema.cristea@example.com"
+}, {
+  "id" : "888c9a2b-a102-509a-9650-7ea0ffd419e4",
+  "name" : "Victor Matei (Email address is already registered)",
+  "currency" : "EUR",
+  "email" : "victor.matei@example.com"
+}, {
+  "id" : "bf0e59ad-c8ae-5131-901f-67189021b7a1",
+  "name" : "Irina Barbu",
+  "currency" : "RON",
+  "email" : "irina.barbu@example.com"
+}, {
+  "id" : "0141ca02-1d10-5a84-ae6e-b81cd61f689d",
+  "name" : "Paul Enache",
+  "currency" : "USD",
+  "email" : "paul.enache@example.com"
+}, {
+  "id" : "835f1a31-7545-5821-93a1-41dd58c5bc66",
+  "name" : "Dana Pop",
+  "currency" : "EUR",
+  "email" : "dana.pop@example.com"
+}, {
+  "id" : "89212ced-8c88-5430-b794-c535eacf3d98",
+  "name" : "Mara Toma (Loaded luggage cannot be deleted before the flight has departed)",
+  "currency" : "RON",
+  "email" : "mara.toma@example.com"
+}, {
+  "id" : "7dba165c-c52e-52e9-9f53-5c18f734d8f3",
+  "name" : "Ioan Sima (Invalid transition: DELIVERED -> LOADED)",
+  "currency" : "EUR",
+  "email" : "ioan.sima@example.com"
+}, {
+  "id" : "58b0ed54-eeb0-52aa-ab5b-42a2e42ad743",
+  "name" : "Lena Voicu (Passenger still has tickets for flights that have not departed yet)",
+  "currency" : "EUR",
+  "email" : "lena.voicu@example.com"
+}, {
+  "id" : "69ae9b1d-d03a-5708-a014-0d978cfb88ef",
+  "name" : "Cosmin Radu (No error: no tickets, deletable)",
+  "currency" : "RON",
+  "email" : "cosmin.radu@example.com"
+}, {
+  "id" : "240c36d4-3939-5e65-aecb-52f361cccc42",
+  "name" : "Nora Pavel (No error: no tickets, deletable)",
+  "currency" : "EUR",
+  "email" : "nora.pavel@example.com"
+}, {
+  "id" : "decaabba-80d5-52cf-801f-622feb3f7f2f",
+  "name" : "Alex Stoica (No error: only past tickets, deleted with the passenger)",
+  "currency" : "USD",
+  "email" : "alex.stoica@example.com"
+}, {
+  "id" : "85658a09-e839-5b02-ad1b-f5d255fdd9fe",
+  "name" : "Bia Lungu (No error: only past tickets, deleted with the passenger)",
+  "currency" : "EUR",
+  "email" : "bia.lungu@example.com"
+}, {
+  "id" : "c0915f6f-3880-5699-bd74-d942c885ecc8",
+  "name" : "Ciprian Dobre",
+  "currency" : "RON",
+  "email" : "ciprian.dobre@example.com"
+}, {
+  "id" : "e11577af-a66b-5cb0-b27c-844b09e54fd9",
+  "name" : "Teo Marin",
+  "currency" : "EUR",
+  "email" : "teo.marin@example.com"
+}, {
+  "id" : "855701a4-e628-57c3-9045-33fadcff0432",
+  "name" : "Ana Mocanu",
+  "currency" : "RON",
+  "email" : "ana.mocanu@example.com"
+}, {
+  "id" : "fac718b3-d003-54d7-80b1-52ce45448599",
+  "name" : "Demo Spare (No error: no tickets, deletable)",
+  "currency" : "EUR",
+  "email" : "demo.spare@example.com"
 } ]
