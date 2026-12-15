@@ -39,6 +39,66 @@
     <div class="error-banner" role="alert" th:if="${errorMessage != null}">
         <strong>Error:</strong> <span th:text="${errorMessage}">message</span>
     </div>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      function cellText(row, i) { var c = row.cells[i]; return c ? c.textContent.trim() : ''; }
+      function isDataRow(row) { return row.cells.length > 0 && !(row.cells.length === 1 && row.cells[0].colSpan > 1); }
+      document.querySelectorAll('main table').forEach(function (table) {
+        var body = table.tBodies[0];
+        if (!table.tHead || !body) return;
+        var headers = Array.prototype.slice.call(table.tHead.rows[0].cells);
+        var cols = [];
+        headers.forEach(function (h, i) { if (h.textContent.trim().toLowerCase() !== 'actions') cols.push(i); });
+
+        // filter bar: text box + column choice
+        var bar = document.createElement('div');
+        bar.style.margin = '0.5rem 0';
+        var input = document.createElement('input');
+        input.type = 'search';
+        input.placeholder = 'Filter...';
+        var select = document.createElement('select');
+        select.style.marginLeft = '0.5rem';
+        select.add(new Option('All columns', ''));
+        cols.forEach(function (i) { select.add(new Option(headers[i].textContent.trim(), String(i))); });
+        bar.appendChild(input);
+        bar.appendChild(select);
+        table.parentNode.insertBefore(bar, table);
+
+        function applyFilter() {
+          var q = input.value.toLowerCase();
+          Array.prototype.slice.call(body.rows).forEach(function (r) {
+            if (!isDataRow(r)) return;
+            var text = select.value === ''
+              ? cols.map(function (i) { return cellText(r, i); }).join(' ')
+              : cellText(r, parseInt(select.value, 10));
+            r.style.display = text.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+          });
+        }
+        input.addEventListener('input', applyFilter);
+        select.addEventListener('change', applyFilter);
+
+        // sort: click a column header (click again to reverse)
+        cols.forEach(function (i) {
+          var h = headers[i], asc = true;
+          h.style.cursor = 'pointer';
+          h.title = 'Click to sort';
+          h.addEventListener('click', function () {
+            var rows = Array.prototype.slice.call(body.rows).filter(isDataRow);
+            rows.sort(function (a, b) {
+              var x = cellText(a, i), y = cellText(b, i), num = /^-?\d+(\.\d+)?$/;
+              var r = (num.test(x) && num.test(y)) ? parseFloat(x) - parseFloat(y)
+                    : x.localeCompare(y, undefined, { numeric: true, sensitivity: 'base' });
+              return asc ? r : -r;
+            });
+            rows.forEach(function (r) { body.appendChild(r); });
+            headers.forEach(function (o) { o.textContent = o.textContent.replace(/ [▲▼]$/, ''); });
+            h.textContent += asc ? ' ▲' : ' ▼';
+            asc = !asc;
+          });
+        });
+      });
+    });
+    </script>
 </div>
 </body>
 </html>
