@@ -1,22 +1,140 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Home')}"></th:block>
+    <style>
+        .hero {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: #ffffff;
+            padding: 2.25rem 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.15);
+        }
+        .hero h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.85rem;
+            color: #ffffff;
+        }
+        .hero p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 1.05rem;
+        }
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1.15rem;
+        }
+        .module-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.35rem;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #1e293b;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+        .module-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+            border-color: #2563eb;
+        }
+        .module-card h2 {
+            margin: 0 0 0.4rem 0;
+            font-size: 1.15rem;
+            color: #0f172a;
+        }
+        .module-card p {
+            margin: 0 0 1rem 0;
+            font-size: 0.9rem;
+            color: #64748b;
+            line-height: 1.4;
+        }
+        .module-card span.action {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #2563eb;
+        }
+    </style>
+</head>
 <body>
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main>
-    <h1>Welcome to the application</h1>
-    <p>Select a module below to continue:</p>
+    <section class="hero">
+        <h1>Welcome to the Flight Management System</h1>
+        <p>Select a module below to manage flights, passengers, tickets, crew assignments, and airport operations.</p>
+    </section>
 
-    <ul>
-        <li><a th:href="@{/airplanes}">Airplanes</a></li>
-        <li><a th:href="@{/notice-boards}">Notice Boards</a></li>
-        <li><a th:href="@{/passengers}">Passengers</a></li>
-        <li><a th:href="@{/flights}">Flights</a></li>
-        <li><a th:href="@{/tickets}">Tickets</a></li>
-        <li><a th:href="@{/luggage}">Luggage</a></li>
-        <li><a th:href="@{/staff}">Staff</a></li>
-        <li><a th:href="@{/flight-assignments}">Flight Assignments</a></li>
-    </ul>
+    <section class="module-grid">
+        <a class="module-card" th:href="@{/flights}">
+            <div>
+                <h2>Flights</h2>
+                <p>Schedule flights, check departure times, and manage routes.</p>
+            </div>
+            <span class="action">Open Flights &rarr;</span>
+        </a>
+
+        <a class="module-card" th:href="@{/airplanes}">
+            <div>
+                <h2>Airplanes</h2>
+                <p>View aircraft fleet numbers and passenger seating capacities.</p>
+            </div>
+            <span class="action">Open Airplanes &rarr;</span>
+        </a>
+
+        <a class="module-card" th:href="@{/notice-boards}">
+            <div>
+                <h2>Notice Boards</h2>
+                <p>Organize daily flight schedules grouped by operating date.</p>
+            </div>
+            <span class="action">Open Notice Boards &rarr;</span>
+        </a>
+
+        <a class="module-card" th:href="@{/passengers}">
+            <div>
+                <h2>Passengers</h2>
+                <p>Manage passenger profiles, contact details, and preferred currencies.</p>
+            </div>
+            <span class="action">Open Passengers &rarr;</span>
+        </a>
+
+        <a class="module-card" th:href="@{/tickets}">
+            <div>
+                <h2>Tickets</h2>
+                <p>Book flight tickets, assign seat numbers, and manage pricing.</p>
+            </div>
+            <span class="action">Open Tickets &rarr;</span>
+        </a>
+
+        <a class="module-card" th:href="@{/luggage}">
+            <div>
+                <h2>Luggage</h2>
+                <p>Register passenger baggage and track check-in to delivery status.</p>
+            </div>
+            <span class="action">Open Luggage &rarr;</span>
+        </a>
+
+        <a class="module-card" th:href="@{/staff}">
+            <div>
+                <h2>Staff</h2>
+                <p>Manage airline crew roles and airport ground personnel.</p>
+            </div>
+            <span class="action">Open Staff &rarr;</span>
+        </a>
+
+        <a class="module-card" th:href="@{/flight-assignments}">
+            <div>
+                <h2>Flight Assignments</h2>
+                <p>Assign staff members to scheduled flights and review rosters.</p>
+            </div>
+            <span class="action">Open Assignments &rarr;</span>
+        </a>
+    </section>
 </main>
 </body>
 </html>
