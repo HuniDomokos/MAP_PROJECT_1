@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Flight assignments')}"></head>
+<head th:replace="~{fragments/layout :: head('Flight Assignments')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main>
-    <h1>Flight assignments</h1>
-    <p><a class="button" th:href="@{/flight-assignments/new}">New flight assignment</a></p>
+    <h1>Flight Assignments</h1>
+    <p><a class="button" th:href="@{/flight-assignments/new}">New assignment</a></p>
     <table>
         <thead>
-        <tr><th>ID</th><th>Flight ID</th><th>Staff ID</th><th>Actions</th></tr>
+        <tr><th>ID</th><th>Flight</th><th>Staff Member</th><th>Actions</th></tr>
         </thead>
         <tbody>
         <tr th:each="item : ${assignments}">
             <td th:text="${item.id}">ID</td>
-            <td th:text="${item.flightId}">Flight ID</td>
-            <td th:text="${item.staffId}">Staff ID</td>
+            <td th:text="${flightNames[item.flightId] ?: item.flightId}">Flight</td>
+            <td th:text="${staffNames[item.staffId] ?: item.staffId}">Staff</td>
             <td style="display: flex; gap: 0.4rem; align-items: center;">
                 <a class="button" th:href="@{'/flight-assignments/' + ${item.id}}">Details</a>
                 <a class="button" th:href="@{'/flight-assignments/' + ${item.id} + '/edit'}">Edit</a>

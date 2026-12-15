@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Flight Assignment Details')}"></head>
+<head th:replace="~{fragments/layout :: head('Assignment Details')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main>
-  <h1>Flight Assignment Details</h1>
-  <table th:with="flight=${@flightService.getFlightById(assignment.flightId)}">
-    <tr><th>Flight</th><td th:text="${flight.name} + ' - ' + ${#strings.replace(flight.departureTime, 'T', ' ')}">Flight</td></tr>
-    <tr><th>Staff member</th><td th:text="${@staffService.getStaffById(assignment.staffId).name}">Staff</td></tr>
+  <h1>Assignment Details</h1>
+  <table>
+    <tr><th>ID</th><td th:text="${assignment.id}">ID</td></tr>
+    <tr><th>Flight</th><td th:text="${flightNames[assignment.flightId] ?: assignment.flightId}">Flight</td></tr>
+    <tr><th>Staff Member</th><td th:text="${staffNames[assignment.staffId] ?: assignment.staffId}">Staff</td></tr>
   </table>
 
   <p style="margin-top: 1rem;">

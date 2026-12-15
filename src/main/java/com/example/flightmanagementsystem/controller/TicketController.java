@@ -1,6 +1,7 @@
 package com.example.flightmanagementsystem.controller;
 
 import com.example.flightmanagementsystem.model.Flight;
+import com.example.flightmanagementsystem.model.Passenger;
 import com.example.flightmanagementsystem.model.Ticket;
 import com.example.flightmanagementsystem.service.AirplaneService;
 import com.example.flightmanagementsystem.service.FlightService;
@@ -15,6 +16,9 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/tickets")
@@ -37,6 +41,8 @@ public class TicketController {
     @GetMapping
     public String index(Model model) {
         model.addAttribute("tickets", ticketService.getAllTickets());
+        model.addAttribute("passengerNames", getPassengerNameMap());
+        model.addAttribute("flightNames", getFlightNameMap());
         return "ticket/index";
     }
 
@@ -58,7 +64,14 @@ public class TicketController {
             model.addAttribute("flights", flightService.getAllFlights());
             return "ticket/form";
         }
-        ticketService.bookTicket(ticket.getPassengerId(), ticket.getFlightId(), ticket.getSeatNumber(), ticket.getPrice());
+        try {
+            ticketService.bookTicket(ticket.getPassengerId(), ticket.getFlightId(), ticket.getSeatNumber(), ticket.getPrice());
+        } catch (RuntimeException ex) {
+            bindingResult.rejectValue("seatNumber", "invalidSeat", ex.getMessage());
+            model.addAttribute("passengers", passengerService.getAllPassengers());
+            model.addAttribute("flights", flightService.getAllFlights());
+            return "ticket/form";
+        }
         return "redirect:/tickets";
     }
 
@@ -70,7 +83,10 @@ public class TicketController {
 
     @GetMapping("/{id}")
     public String details(@PathVariable("id") String id, Model model) {
-        model.addAttribute("ticket", ticketService.getTicketById(id));
+        Ticket ticket = ticketService.getTicketById(id);
+        model.addAttribute("ticket", ticket);
+        model.addAttribute("passengerNames", getPassengerNameMap());
+        model.addAttribute("flightNames", getFlightNameMap());
         return "ticket/details";
     }
 
@@ -94,8 +110,25 @@ public class TicketController {
             model.addAttribute("flights", flightService.getAllFlights());
             return "ticket/edit";
         }
-        ticketService.updateTicket(id, ticket.getPassengerId(), ticket.getFlightId(), ticket.getSeatNumber(), ticket.getPrice());
+        try {
+            ticketService.updateTicket(id, ticket.getPassengerId(), ticket.getFlightId(), ticket.getSeatNumber(), ticket.getPrice());
+        } catch (RuntimeException ex) {
+            bindingResult.rejectValue("seatNumber", "invalidSeat", ex.getMessage());
+            model.addAttribute("passengers", passengerService.getAllPassengers());
+            model.addAttribute("flights", flightService.getAllFlights());
+            return "ticket/edit";
+        }
         return "redirect:/tickets";
+    }
+
+    private Map<String, String> getPassengerNameMap() {
+        return passengerService.getAllPassengers().stream()
+                .collect(Collectors.toMap(Passenger::getId, Passenger::getName, (a, b) -> a));
+    }
+
+    private Map<String, String> getFlightNameMap() {
+        return flightService.getAllFlights().stream()
+                .collect(Collectors.toMap(Flight::getId, Flight::getName, (a, b) -> a));
     }
 
     private void validateTicketBusinessRules(Ticket ticket, String excludeId, BindingResult bindingResult) {

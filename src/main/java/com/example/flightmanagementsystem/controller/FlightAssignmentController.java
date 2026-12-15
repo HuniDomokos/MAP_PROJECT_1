@@ -1,6 +1,8 @@
 package com.example.flightmanagementsystem.controller;
 
+import com.example.flightmanagementsystem.model.Flight;
 import com.example.flightmanagementsystem.model.FlightAssignment;
+import com.example.flightmanagementsystem.model.Staff;
 import com.example.flightmanagementsystem.service.FlightAssignmentService;
 import com.example.flightmanagementsystem.service.FlightService;
 import com.example.flightmanagementsystem.service.StaffService;
@@ -13,6 +15,9 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/flight-assignments")
@@ -32,6 +37,8 @@ public class FlightAssignmentController {
     @GetMapping
     public String index(Model model) {
         model.addAttribute("assignments", assignmentService.getAllAssignments());
+        model.addAttribute("flightNames", getFlightNameMap());
+        model.addAttribute("staffNames", getStaffNameMap());
         return "flightassignment/index";
     }
 
@@ -68,6 +75,8 @@ public class FlightAssignmentController {
     @GetMapping("/{id}")
     public String details(@PathVariable("id") String id, Model model) {
         model.addAttribute("assignment", assignmentService.getAssignmentById(id));
+        model.addAttribute("flightNames", getFlightNameMap());
+        model.addAttribute("staffNames", getStaffNameMap());
         return "flightassignment/details";
     }
 
@@ -95,6 +104,16 @@ public class FlightAssignmentController {
         }
         assignmentService.updateAssignment(id, assignment.getFlightId(), assignment.getStaffId());
         return "redirect:/flight-assignments";
+    }
+
+    private Map<String, String> getFlightNameMap() {
+        return flightService.getAllFlights().stream()
+                .collect(Collectors.toMap(Flight::getId, Flight::getName, (a, b) -> a));
+    }
+
+    private Map<String, String> getStaffNameMap() {
+        return staffService.getAllStaff().stream()
+                .collect(Collectors.toMap(Staff::getId, Staff::getName, (a, b) -> a));
     }
 
     private boolean isDuplicateAssignment(String flightId, String staffId, String excludeId) {

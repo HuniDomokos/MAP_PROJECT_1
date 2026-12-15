@@ -5,9 +5,10 @@
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main>
   <h1>Ticket Details</h1>
-  <table th:with="passenger=${@passengerService.getPassengerById(ticket.passengerId)}, flight=${@flightService.getFlightById(ticket.flightId)}">
-    <tr><th>Passenger</th><td th:text="${passenger.name} + ' (' + ${passenger.email} + ')'">Passenger</td></tr>
-    <tr><th>Flight</th><td th:text="${flight.name} + ' - ' + ${#strings.replace(flight.departureTime, 'T', ' ')}">Flight</td></tr>
+  <table>
+    <tr><th>ID</th><td th:text="${ticket.id}">ID</td></tr>
+    <tr><th>Passenger</th><td th:text="${passengerNames[ticket.passengerId] ?: ticket.passengerId}">Passenger</td></tr>
+    <tr><th>Flight</th><td th:text="${flightNames[ticket.flightId] ?: ticket.flightId}">Flight</td></tr>
     <tr><th>Seat Number</th><td th:text="${ticket.seatNumber}">Seat</td></tr>
     <tr><th>Price</th><td th:text="${ticket.price}">Price</td></tr>
   </table>
@@ -15,11 +16,11 @@
   <h2>Registered Luggage</h2>
   <table>
     <thead>
-    <tr><th>Item</th><th>Status</th></tr>
+    <tr><th>Luggage ID</th><th>Status</th></tr>
     </thead>
     <tbody>
-    <tr th:each="l, stat : ${ticket.luggages}">
-      <td th:text="'Luggage ' + ${stat.count}">Luggage</td>
+    <tr th:each="l : ${ticket.luggages}">
+      <td th:text="${l.id}">ID</td>
       <td th:text="${l.status}">Status</td>
     </tr>
     <tr th:if="${#lists.isEmpty(ticket.luggages)}">
