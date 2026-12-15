@@ -41,6 +41,7 @@
     </div>
     <script>
     document.addEventListener('DOMContentLoaded', function () {
+      var NUM = /^-?\d+(\.\d+)?$/, DATE = /^\d{4}-\d{2}-\d{2}/;
       function cellText(row, i) { var c = row.cells[i]; return c ? c.textContent.trim() : ''; }
       function isDataRow(row) { return row.cells.length > 0 && !(row.cells.length === 1 && row.cells[0].colSpan > 1); }
       document.querySelectorAll('main table').forEach(function (table) {
@@ -49,33 +50,85 @@
         var headers = Array.prototype.slice.call(table.tHead.rows[0].cells);
         var cols = [];
         headers.forEach(function (h, i) { if (h.textContent.trim().toLowerCase() !== 'actions') cols.push(i); });
+        function dataRows() { return Array.prototype.slice.call(body.rows).filter(isDataRow); }
+        // 'num' (all values numbers), 'date' (all values start with yyyy-mm-dd) or 'text'
+        function colType(i) {
+          var vals = dataRows().map(function (r) { return cellText(r, i); }).filter(function (v) { return v !== ''; });
+          if (!vals.length) return 'text';
+          if (vals.every(function (v) { return NUM.test(v); })) return 'num';
+          if (vals.every(function (v) { return DATE.test(v); })) return 'date';
+          return 'text';
+        }
 
-        // filter bar: text box + column choice
-        var bar = document.createElement('div');
-        bar.style.margin = '0.5rem 0';
-        var input = document.createElement('input');
-        input.type = 'search';
-        input.placeholder = 'Filter...';
-        var select = document.createElement('select');
-        select.style.marginLeft = '0.5rem';
-        select.add(new Option('All columns', ''));
-        cols.forEach(function (i) { select.add(new Option(headers[i].textContent.trim(), String(i))); });
-        bar.appendChild(input);
-        bar.appendChild(select);
-        table.parentNode.insertBefore(bar, table);
-
-        function applyFilter() {
-          var q = input.value.toLowerCase();
-          Array.prototype.slice.call(body.rows).forEach(function (r) {
-            if (!isDataRow(r)) return;
-            var text = select.value === ''
-              ? cols.map(function (i) { return cellText(r, i); }).join(' ')
-              : cellText(r, parseInt(select.value, 10));
-            r.style.display = text.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+        // two filters that work at the same time (a row must match both)
+        var filters = [];
+        function applyFilters() {
+          dataRows().forEach(function (r) {
+            r.style.display = filters.every(function (f) { return f.matches(r); }) ? '' : 'none';
           });
         }
-        input.addEventListener('input', applyFilter);
-        select.addEventListener('change', applyFilter);
+        function makeFilter(label) {
+          var line = document.createElement('div');
+          line.style.cssText = 'display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin: 0.25rem 0;';
+          var input = document.createElement('input');
+          input.type = 'search';
+          input.placeholder = label;
+          var select = document.createElement('select');
+          select.add(new Option('All columns', ''));
+          cols.forEach(function (i) {
+            select.add(new Option(headers[i].textContent.trim() + (colType(i) === 'text' ? '' : ' (range)'), String(i)));
+          });
+          var range = document.createElement('span');
+          range.style.display = 'none';
+          var min = document.createElement('input');
+          var max = document.createElement('input');
+          min.style.width = max.style.width = '9rem';
+          range.appendChild(document.createTextNode('from (≥) '));
+          range.appendChild(min);
+          range.appendChild(document.createTextNode(' to (≤) '));
+          range.appendChild(max);
+          line.appendChild(input);
+          line.appendChild(select);
+          line.appendChild(range);
+          function type() { return select.value === '' ? 'text' : colType(parseInt(select.value, 10)); }
+          select.addEventListener('change', function () {
+            var t = type();
+            range.style.display = t === 'text' ? 'none' : '';
+            min.type = max.type = (t === 'date' ? 'date' : 'number');
+            min.step = max.step = 'any';
+            min.value = max.value = '';
+            applyFilters();
+          });
+          [input, min, max].forEach(function (el) { el.addEventListener('input', applyFilters); });
+          return {
+            element: line,
+            matches: function (r) {
+              var q = input.value.toLowerCase(), t = type(), col = parseInt(select.value, 10);
+              var text = select.value === ''
+                ? cols.map(function (i) { return cellText(r, i); }).join(' ')
+                : cellText(r, col);
+              if (text.toLowerCase().indexOf(q) < 0) return false;
+              if (t === 'num') {
+                var n = parseFloat(text);
+                if (min.value !== '' && !(n >= parseFloat(min.value))) return false;
+                if (max.value !== '' && !(n <= parseFloat(max.value))) return false;
+              } else if (t === 'date') {
+                var d = text.substring(0, 10);
+                if (min.value !== '' && d < min.value) return false;
+                if (max.value !== '' && d > max.value) return false;
+              }
+              return true;
+            }
+          };
+        }
+        var bar = document.createElement('div');
+        bar.style.margin = '0.5rem 0';
+        ['Filter 1...', 'Filter 2...'].forEach(function (label) {
+          var f = makeFilter(label);
+          filters.push(f);
+          bar.appendChild(f.element);
+        });
+        table.parentNode.insertBefore(bar, table);
 
         // sort: click a column header (click again to reverse)
         cols.forEach(function (i) {
@@ -83,10 +136,10 @@
           h.style.cursor = 'pointer';
           h.title = 'Click to sort';
           h.addEventListener('click', function () {
-            var rows = Array.prototype.slice.call(body.rows).filter(isDataRow);
+            var rows = dataRows();
             rows.sort(function (a, b) {
-              var x = cellText(a, i), y = cellText(b, i), num = /^-?\d+(\.\d+)?$/;
-              var r = (num.test(x) && num.test(y)) ? parseFloat(x) - parseFloat(y)
+              var x = cellText(a, i), y = cellText(b, i);
+              var r = (NUM.test(x) && NUM.test(y)) ? parseFloat(x) - parseFloat(y)
                     : x.localeCompare(y, undefined, { numeric: true, sensitivity: 'base' });
               return asc ? r : -r;
             });
